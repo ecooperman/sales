@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "shared_head.html" %}
+  <title>Sales - Pickups</title>
+  <link rel="stylesheet" href="{{ asset('style.css') }}" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Pickups</h1>
+  </header>
+
+  <main>
+    <div id="app-nav-mount"></div>
+    <div id="page-message" class="page-message hidden"></div>
+
+    <section>
+      <div class="list-header">
+        <h2>Scheduled pickups</h2>
+        <span id="pickup-count" class="list-count"></span>
+      </div>
+      <div id="pickups-list" class="item-list"></div>
+    </section>
+
+    <div id="app-version"></div>
+  </main>
+
+  <script src="{{ shared_asset('theme.js') }}"></script>
+  <script src="{{ shared_asset('icons.js') }}"></script>
+  <script src="{{ asset('version.js') }}"></script>
+  <script src="{{ asset('nav.js') }}"></script>
+  <script src="{{ asset('common.js') }}"></script>
+  <script src="{{ asset('pickups.js') }}"></script>
+</body>
+</html>

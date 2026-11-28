@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "shared_head.html" %}
+  <title>Sales</title>
+  <link rel="stylesheet" href="{{ asset('style.css') }}" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Sales</h1>
+  </header>
+
+  <main>
+    <div id="app-nav-mount"></div>
+    <div id="page-message" class="page-message hidden"></div>
+
+    <button id="show-add-item" type="button" class="add-toggle">Add item</button>
+
+    <form id="new-item-form" class="add-card hidden">
+      <div class="field">
+        <label for="new-title">What is it <span class="required">*</span></label>
+        <input id="new-title" type="text" required placeholder="e.g. Wayfair L-Shaped Desk" />
+      </div>
+      <div class="field">
+        <label for="new-price">Asking price ($, blank for free)</label>
+        <input id="new-price" type="number" min="0" step="1" inputmode="numeric" />
+      </div>
+      <div class="item-actions">
+        <button type="submit" class="save-btn">Add item</button>
+        <button type="button" id="cancel-add-item" class="cancel-btn">Cancel</button>
+      </div>
+    </form>
+
+    <section>
+      <div class="list-header">
+        <h2>Items</h2>
+        <span id="item-count" class="list-count"></span>
+        <div class="list-controls">
+          <label class="sort-control">Show
+            <select id="people-filter" aria-label="Which buyers to show">
+              <option value="all">Everyone who asked</option>
+              <option value="open">Only people still in line</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="items-list" class="item-list"></div>
+    </section>
+
+    <div id="app-version"></div>
+  </main>
+
+  <script src="{{ shared_asset('theme.js') }}"></script>
+  <script src="{{ shared_asset('icons.js') }}"></script>
+  <script src="{{ asset('version.js') }}"></script>
+  <script src="{{ asset('nav.js') }}"></script>
+  <script src="{{ asset('common.js') }}"></script>
+  <script src="{{ asset('app.js') }}"></script>
+</body>
+</html>

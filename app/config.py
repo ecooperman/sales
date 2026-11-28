@@ -1,0 +1,25 @@
+import os
+
+HOST = "127.0.0.1"
+PORT = 8100
+
+# "local" (default, for `uvicorn app.main:app --reload` on a dev machine) or
+# "production" (set once, droplet-wide, via systemd's DefaultEnvironment -
+# see DEPLOYMENT.md - so every app inherits it with no per-service config).
+# Drives which shared-assets host the app's templates point at, so
+# switching between local iteration and the real deploy never means
+# hand-editing a URL and remembering to revert it.
+ENV = os.environ.get("APP_ENV", "local")
+SHARED_ASSETS_BASE = "https://static.evancooperman.com" if ENV == "production" else "http://127.0.0.1:8070"
+
+# Where this app lives, for links to it.
+PUBLIC_URL = "https://sell.evancooperman.com" if ENV == "production" else f"http://{HOST}:{PORT}"
+
+# Who is signed in (shared_python): only people with an account get in, each into their own private data (see
+# app/access.py). ADMIN_EMAILS (comma-separated) comes from the shared secrets file on the droplet: they always have an
+# account. For now ONLY administrators can use this app (there is no Users page): it is Evan's own sales tracker.
+# Locally the dev user is one, and is who every request is treated as.
+DEV_USER_EMAIL = os.environ.get("DEV_USER_EMAIL", "dev@localhost.test").strip().lower()
+ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
+if ENV != "production":
+    ADMIN_EMAILS.add(DEV_USER_EMAIL)
