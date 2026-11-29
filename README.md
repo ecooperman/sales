@@ -52,11 +52,13 @@ Pages: `/` (items, each opens to its queue), `/pickups.html` (scheduled pickups 
 Same as every current app (see `time-management/app/access.py` and `shared-python`): the person signs in on the dashboard
 (Auth0), which sets a session cookie on `.evancooperman.com`; `shared_python.accounts_gate` wraps the whole app, refuses
 anyone without an account, and runs each request inside that person's scope (`shared_python.owned`) so every query is
-filtered to them below the routes' own code. Here ONLY administrators have an account (made on first sign-in); there is no
-Users page. Everything a person creates carries `owner_id` (`owned.OwnedMixin`).
+filtered to them below the routes' own code. An administrator's account is made on first sign-in; anyone else has one only
+if an administrator ticks Sales for them on the dashboard's Users page (that calls `GET/POST /api/users` and `PATCH
+/api/users/{id}` here, administrators only) and can be turned off the same way. Everything a person creates carries `owner_id` (`owned.OwnedMixin`).
 
 Locally every request is `DEV_USER_EMAIL` (default `dev@localhost.test`). Tests (`pytest`) run the real migrations on a throwaway
-database; `tests/test_access.py` signs in two administrators and checks each is refused the other's rows on every route.
+database; `tests/test_access.py` signs in people and checks each is refused the other's rows on every route (two administrators, and a
+friend an administrator let in), that a friend who was never added or was removed gets nothing, and that only administrators can use the Users routes.
 
 ## Schema changes (Alembic)
 

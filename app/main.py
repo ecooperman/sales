@@ -10,7 +10,7 @@ from shared_python import accounts_gate, feedback_relay, oidc_login, owned, page
 
 from . import access, schemas
 from .config import SHARED_ASSETS_BASE
-from .routers import items
+from .routers import items, stats, users
 
 # Schema is owned by Alembic migrations (see migrations/) - run
 # `alembic upgrade head` before starting the app rather than relying on
@@ -76,6 +76,8 @@ app.get("/pickups.html", response_class=HTMLResponse)(_render("pickups.html"))
 pages.install_cache_headers(app)
 
 app.include_router(items.router)
+app.include_router(users.router)
+app.include_router(stats.router)
 feedback_relay.install(app, "sales")  # Send feedback in the menu, passed on to the dashboard's inbox (behind the accounts gate)
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

@@ -140,3 +140,18 @@ class ImportResult(BaseModel):
     items_created: int
     inquiries_created: int
     inquiries_updated: int
+
+
+class UserOut(BaseModel):
+    id: int
+    email: str
+    status: str
+    is_admin: bool = False
+
+
+class UserAdd(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+
+
+class UserStatus(BaseModel):
+    status: Literal["active", "removed"]

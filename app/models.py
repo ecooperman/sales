@@ -26,9 +26,9 @@ INQUIRY_STATUSES = (WAITING, SCHEDULED, PICKED_UP, PASSED, NO_SHOW)
 
 
 class User(Base):
-    """A person with an account in this app. Accounts are made only for an administrator, on first sign-in (default-deny:
-    signing in is not enough). Everything below belongs to one User (owned.OwnedMixin), and nobody can see or change
-    another's rows."""
+    """A person with an account in this app. An administrator's account is made on first sign-in; anyone else is let in by an
+    administrator (default-deny: signing in is not enough), and `status` says whether they still may. Everything below belongs to one User
+    (owned.OwnedMixin), and nobody can see or change another's rows."""
 
     __tablename__ = "users"
 

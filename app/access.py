@@ -1,20 +1,21 @@
 """Who may use this app, and whose data they see.
 
-For now only administrators (ADMIN_EMAILS) have an account: this is a private sales tracker, so there is no Users page and
-nobody else can be let in. An administrator's account is made on their first sign-in. Anyone else gets "none" and is refused.
+Several people can have an account, each with completely private items and buyers. Default-deny: signing in is not enough.
+An administrator (ADMIN_EMAILS) always has an account, made on their first sign-in. Anyone else has one only if an
+administrator let them in (the dashboard's Users page, which calls app/routers/users.py) and has not since removed them.
 
 shared_python.accounts_gate wraps the WHOLE app: every page, API route and file refuses anyone without an account, and runs
 each request inside that person's scope, so every database read and write is filtered to them below the routes' own code
 (shared_python.owned).
 
-Nothing calls this app (the Chrome extension, when it exists, signs in as the person like a browser), so there is no
-machine-to-machine exception."""
+Nothing calls this app except the person's own browser and their Marketplace Sync extension, which signs in as the person like
+a browser does, so there is no machine-to-machine exception."""
 from typing import Union
 
 from shared_python import accounts_gate, usage
 from shared_python.accounts_gate import Account
 
-from . import config, crud
+from . import config, crud, models
 from .database import SessionLocal
 
 PUBLIC_PATHS = ()
@@ -22,12 +23,18 @@ seen = usage.LastSeen(SessionLocal, app="sales")  # when each person was last he
 
 
 def account_for(email: str) -> Union[Account, str]:
-    """This person's account in the app: administrators always have one (made on first sign-in); anyone else has none."""
-    if email not in config.ADMIN_EMAILS:
-        return "none"
+    """This person's account in the app: administrators always have one (made on first sign-in); anyone else only if an
+    administrator let them in and has not since removed them."""
+    is_admin = email in config.ADMIN_EMAILS
     with SessionLocal() as db:
-        user = crud.get_or_create_user(db, email)
-        return Account(id=user.id, email=user.email, is_admin=True)
+        user = crud.get_user_by_email(db, email)
+        if user is None:
+            if not is_admin:
+                return "none"
+            user = crud.get_or_create_user(db, email)
+        if user.status != models.USER_ACTIVE and not is_admin:
+            return "removed"
+        return Account(id=user.id, email=user.email, is_admin=is_admin)
 
 
 def install(app) -> None:

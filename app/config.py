@@ -17,7 +17,7 @@ PUBLIC_URL = "https://sell.evancooperman.com" if ENV == "production" else f"http
 
 # Who is signed in (shared_python): only people with an account get in, each into their own private data (see
 # app/access.py). ADMIN_EMAILS (comma-separated) comes from the shared secrets file on the droplet: they always have an
-# account. For now ONLY administrators can use this app (there is no Users page): it is Evan's own sales tracker.
+# account; anyone else needs an administrator to let them in on the dashboard's Users page.
 # Locally the dev user is one, and is who every request is treated as.
 DEV_USER_EMAIL = os.environ.get("DEV_USER_EMAIL", "dev@localhost.test").strip().lower()
 ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}

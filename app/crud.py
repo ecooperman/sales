@@ -1,5 +1,6 @@
 from typing import List, Optional
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from . import models, schemas
@@ -16,6 +17,7 @@ def normalize_email(email: str) -> str:
 # --- accounts ------------------------------------------------------------
 
 def get_or_create_user(db: Session, email: str) -> models.User:
+    """An administrator's account, made the first time they sign in."""
     email = normalize_email(email)
     user = db.query(models.User).filter(models.User.email == email).first()
     if user is None:
@@ -23,6 +25,40 @@ def get_or_create_user(db: Session, email: str) -> models.User:
         db.add(user)
         db.commit()
         db.refresh(user)
+    return user
+
+
+def get_user_by_email(db: Session, email: str) -> Optional[models.User]:
+    return db.query(models.User).filter(models.User.email == normalize_email(email)).first()
+
+
+def get_user(db: Session, user_id: int) -> Optional[models.User]:
+    return db.query(models.User).filter(models.User.id == user_id).first()
+
+
+def list_users(db: Session) -> List[models.User]:
+    return db.query(models.User).order_by(func.lower(models.User.email)).all()
+
+
+def add_user(db: Session, email: str):
+    """Let someone in (an administrator's decision). Returns (user, changed): a person whose access was removed is
+    restored, and someone who already has access is left as they are."""
+    user = get_user_by_email(db, email)
+    if user is not None:
+        restored = user.status != models.USER_ACTIVE
+        user.status = models.USER_ACTIVE
+        db.commit()
+        return user, restored
+    user = models.User(email=normalize_email(email))
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user, True
+
+
+def set_user_status(db: Session, user: models.User, status: str) -> models.User:
+    user.status = status
+    db.commit()
     return user
 
 
