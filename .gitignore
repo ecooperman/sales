@@ -7,3 +7,4 @@ sales.db.bak
 seed/
 sales.db-wal
 sales.db-shm
+.idea/
