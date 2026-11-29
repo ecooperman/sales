@@ -1,19 +1,17 @@
-// The nav bar, built once for every page (see shared-assets' Global.buildNav). Log out lives in the menu (last, after Refresh)
-// once we know who is signed in; the shared code adds a Dashboard entry too.
+// The nav, built once for every page (see shared-assets' Global.buildNav): a sidebar on a desktop, a bottom bar on a phone. The shared
+// code adds Dashboard, Send feedback and the other apps to it.
 
 const salesActive = window.location.pathname === "/pickups.html" ? "pickups" : "items";
 
-function buildSalesNav(me) {
-  const items = [
+Global.buildNav(
+  [
     { href: "/", icon: "list", label: "Items", active: salesActive === "items" },
     { href: "/pickups.html", icon: "calendar", label: "Pickups", active: salesActive === "pickups" },
     { icon: "refresh", label: "Refresh", onclick: () => location.reload() },
-  ];
-  if (me) items.push({ href: me.logout_url || "/", icon: "log-out", label: "Log out" });
-  Global.buildNav(items, "app-nav-mount", { barItems: 3 });
-}
+  ],
+  "app-nav-mount"
+);
 
-buildSalesNav(null);
-Global.currentUser().then((me) => {
-  if (me) buildSalesNav(me);
-});
+// The signed-in person's email and a Log out link in the page header (this app signs in through the shared front door; /api/me
+// says where Log out goes).
+Global.mountUserBadge();

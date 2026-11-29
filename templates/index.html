@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   {% include "shared_head.html" %}
   <title>Sales</title>
@@ -8,10 +8,12 @@
 <body>
   <header class="app-header">
     <h1>Sales</h1>
+    <p class="subtitle">What you are selling, who asked first, and any offers.</p>
   </header>
 
+  <div id="app-nav-mount"></div>
+
   <main>
-    <div id="app-nav-mount"></div>
     <div id="page-message" class="page-message hidden"></div>
 
     <button id="show-add-item" type="button" class="add-toggle">Add item</button>

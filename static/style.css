@@ -1,6 +1,7 @@
-/* Only what is specific to the sales pages; the look-and-feel (cards, forms, buttons, nav) is shared-assets' theme.css. */
+/* Only what is specific to the sales pages; the look-and-feel (cards, forms, buttons, nav) is shared-assets' theme.css.
+   Colours are the shared tokens (never a hex), so light and dark both follow. */
 
-.item-card { border: 1px solid var(--border, #ddd); border-radius: 10px; margin-bottom: 0.6rem; background: var(--surface, #fff); }
+/* The card itself (background, border, radius) is the shared .item-card in theme.css. */
 .item-card-sold, .item-card-gone { opacity: 0.6; }
 .item-header { display: flex; flex-direction: column; gap: 0.2rem; width: 100%; text-align: left; background: none; border: 0; padding: 0.7rem 0.9rem; cursor: pointer; color: inherit; font: inherit; }
 .item-header-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
@@ -8,23 +9,23 @@
 .item-price { font-variant-numeric: tabular-nums; }
 .item-counts { font-size: 0.85rem; opacity: 0.75; }
 .status-pill { font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; opacity: 0.8; }
-.item-pending { color: #b8863b; }
-.item-sold { color: #2e7d32; }
+.item-pending { color: var(--warning); }
+.item-sold { color: var(--success); }
 .item-body { padding: 0 0.9rem 0.9rem; }
 .item-toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem; }
 .item-notes { margin: 0 0 0.6rem; white-space: pre-wrap; }
 
 .buyers { list-style: none; margin: 0 0 0.6rem; padding: 0; }
-.buyer { border-top: 1px solid var(--border, #e5e5e5); padding: 0.55rem 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.buyer { border-top: 1px solid var(--border); padding: 0.55rem 0; display: flex; flex-direction: column; gap: 0.3rem; }
 .buyer-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
 .buyer-pos { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 2.2rem; opacity: 0.7; }
 .buyer-when { font-size: 0.85rem; opacity: 0.7; }
 .buyer-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-left: 2.7rem; }
-.badge { font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--chip-bg, #eee); }
-.badge-warn { background: #fdecc8; color: #7a5200; }
-.badge-offer { background: #dff3e0; color: #1b5e20; }
-.badge-offer-low { background: #fde0dc; color: #8a1c10; }
-.badge-pickup { background: #dbe9fb; color: #0d3c78; }
+.badge { font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--muted-bg); color: var(--text); }
+.badge-warn { background: var(--warning-bg); color: var(--warning); }
+.badge-offer { background: var(--success-bg); color: var(--success); }
+.badge-offer-low { background: var(--danger-bg); color: var(--danger); }
+.badge-pickup { background: var(--accent-bg); color: var(--accent); }
 .buyer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding-left: 2.7rem; }
 .buyer-note { margin: 0; padding-left: 2.7rem; font-size: 0.9rem; white-space: pre-wrap; }
 .buyer-passed, .buyer-picked_up { opacity: 0.55; }
@@ -33,6 +34,11 @@
 .check-field label { display: flex; gap: 0.4rem; align-items: center; }
 .day-heading { margin: 1.2rem 0 0.2rem; }
 .empty { opacity: 0.7; padding: 0.4rem 0; }
+
+/* The filter sits at the right of the list heading, compact like the dropdowns in the other apps. */
+.list-controls { margin-left: auto; }
+.sort-control { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.sort-control select { width: auto; padding: 6px 30px 6px 10px; font-size: 14px; }
 
 /* Controls sit side by side instead of each taking a full row. */
 .buyer-actions select, .item-toolbar select { width: auto; min-width: 7.5rem; }
