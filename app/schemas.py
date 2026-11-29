@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ItemStatus = Literal["active", "pending", "sold", "gone"]
 InquiryStatus = Literal["waiting", "scheduled", "picked_up", "passed", "no_show"]
@@ -93,6 +93,8 @@ class Inquiry(BaseModel):
     chat_url: Optional[str] = None
     pickup_at: Optional[datetime] = None
     pickup_place: Optional[str] = None
+    buyer_rating: Optional[float] = None  # Facebook's average out of 5, when the buyer has one
+    buyer_rating_count: Optional[int] = None  # how many ratings it is made of
     position: int = 0  # 1 = asked first, among everyone who asked about this item
 
 
@@ -111,6 +113,15 @@ class ImportInquiry(BaseModel):
     note: Optional[str] = None
     chat_url: Optional[str] = None
     thread_key: Optional[str] = None
+    # Both or neither: the buyer's Facebook rating, sent only when the extension read one.
+    buyer_rating: Optional[float] = Field(default=None, ge=0, le=5)
+    buyer_rating_count: Optional[int] = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _both_or_neither(self):
+        if (self.buyer_rating is None) != (self.buyer_rating_count is None):
+            raise ValueError("buyer_rating and buyer_rating_count go together")
+        return self
 
 
 class ImportItem(BaseModel):

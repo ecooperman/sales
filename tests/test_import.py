@@ -74,3 +74,47 @@ def test_a_listing_with_no_price_gets_one_from_a_later_import_but_never_loses_it
     assert client.get("/api/items").json()[0]["asking_price"] == 10
     client.post("/api/import", json={"items": [{"title": "Roller", "asking_price": 99, "inquiries": []}]})
     assert client.get("/api/items").json()[0]["asking_price"] == 10
+
+
+def _rated(rating, count, **extra):
+    ask = {"buyer_name": "Rachel", "first_asked_at": "2026-11-17T10:30:00", "thread_key": "t2",
+           "buyer_rating": rating, "buyer_rating_count": count, **extra}
+    return {"items": [{"title": "Coffee / Bar Cart for Sale", "inquiries": [ask]}]}
+
+
+def _rachel(client):
+    item_id = client.get("/api/items").json()[0]["id"]
+    return next(p for p in client.get(f"/api/items/{item_id}/inquiries").json() if p["buyer_name"] == "Rachel")
+
+
+def test_a_buyers_facebook_rating_comes_in_with_the_import_and_the_latest_reading_replaces_it(client):
+    client.post("/api/import", json=PAYLOAD)
+    assert _rachel(client)["buyer_rating"] is None
+    client.post("/api/import", json=_rated(4.8, 18))
+    rachel = _rachel(client)
+    assert (rachel["buyer_rating"], rachel["buyer_rating_count"]) == (4.8, 18)
+    client.post("/api/import", json=_rated(4.9, 21))
+    rachel = _rachel(client)
+    assert (rachel["buyer_rating"], rachel["buyer_rating_count"]) == (4.9, 21)
+
+
+def test_an_import_with_no_rating_leaves_the_one_on_file(client):
+    client.post("/api/import", json=_rated(4.8, 18))
+    client.post("/api/import", json=PAYLOAD)  # the extension did not look at this profile this time
+    rachel = _rachel(client)
+    assert (rachel["buyer_rating"], rachel["buyer_rating_count"]) == (4.8, 18)
+
+
+def test_a_new_buyer_can_arrive_with_a_rating(client):
+    client.post("/api/import", json=_rated(5, 2))
+    rachel = _rachel(client)
+    assert (rachel["buyer_rating"], rachel["buyer_rating_count"]) == (5.0, 2)
+
+
+def test_a_rating_must_be_sensible_and_come_with_its_count(client):
+    for bad in (_rated(6, 3), _rated(-1, 3), _rated(4.5, -2)):
+        assert client.post("/api/import", json=bad).status_code == 422
+    half = _rated(4.5, 3)
+    del half["items"][0]["inquiries"][0]["buyer_rating_count"]
+    assert client.post("/api/import", json=half).status_code == 422
+    assert client.get("/api/items").json() == []

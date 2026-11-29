@@ -173,6 +173,13 @@ function buildBuyer(p, item) {
     const below = item.asking_price != null && p.offer < item.asking_price;
     badges.append(Global.el("span", { class: `badge ${below ? "badge-offer-low" : "badge-offer"}` }, [`offers ${money(p.offer)}`]));
   }
+  if (p.buyer_rating != null) {
+    const count = p.buyer_rating_count;
+    badges.append(Global.el("span", {
+      class: "badge badge-rating",
+      title: `Their Facebook rating: ${p.buyer_rating} out of 5` + (count != null ? ` from ${count} rating${count === 1 ? "" : "s"}` : ""),
+    }, [`★ ${p.buyer_rating.toFixed(1)}` + (count != null ? ` (${count})` : "")]));
+  }
   if (p.pickup_at) {
     badges.append(Global.el("span", { class: "badge badge-pickup" }, [`pickup ${formatWhen(p.pickup_at)}${p.pickup_place ? " · " + p.pickup_place : ""}`]));
   }

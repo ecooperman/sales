@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from shared_python import owned
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from .database import Base
@@ -75,6 +75,10 @@ class Inquiry(Base, owned.OwnedMixin):
     thread_key = Column(String, nullable=True)  # the chat's own id, so a repeat import updates instead of duplicating
     pickup_at = Column(DateTime, nullable=True, index=True)
     pickup_place = Column(String, nullable=True)
+    # The buyer's Facebook rating as the extension last read it from their profile: the average out of 5 and how many ratings it is
+    # made of. Empty when they have none (or it has not been read yet). Facebook's number, not yours, so an import replaces it.
+    buyer_rating = Column(Float, nullable=True)
+    buyer_rating_count = Column(Integer, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     item = relationship("Item", back_populates="inquiries")

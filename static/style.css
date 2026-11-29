@@ -25,6 +25,7 @@
 .badge-warn { background: var(--warning-bg); color: var(--warning); }
 .badge-offer { background: var(--success-bg); color: var(--success); }
 .badge-offer-low { background: var(--danger-bg); color: var(--danger); }
+.badge-rating { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 .badge-pickup { background: var(--accent-bg); color: var(--accent); }
 .buyer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding-left: 2.7rem; }
 .buyer-note { margin: 0; padding-left: 2.7rem; font-size: 0.9rem; white-space: pre-wrap; }

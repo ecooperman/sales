@@ -156,7 +156,8 @@ def schedule(db: Session) -> List[schemas.ScheduledPickup]:
 def import_items(db: Session, payload: schemas.ImportRequest, dry_run: bool = False) -> schemas.ImportResult:
     """Load items and the people who asked about them, safe to repeat: an item is matched by its title, a person by
     their chat id (`thread_key`) when there is one, else by name and first-message time. Seeing a person again only
-    adds what Facebook knows (that you replied, an offer where none is recorded yet, the link): it never overwrites
+    adds what Facebook knows (that you replied, an offer where none is recorded yet, the link, the buyer's rating, which the
+    latest reading replaces): it never overwrites
     what you set here (status, notes, pickup, an offer already on file). With `dry_run` nothing is saved: the counts say
     what a real import would do."""
     items_created = inquiries_created = inquiries_updated = 0
@@ -194,6 +195,9 @@ def import_items(db: Session, payload: schemas.ImportRequest, dry_run: bool = Fa
                     person.offer = ask.offer
                 if ask.chat_url:
                     person.chat_url = ask.chat_url
+                if ask.buyer_rating is not None:  # Facebook's number: the latest reading replaces the last
+                    person.buyer_rating = ask.buyer_rating
+                    person.buyer_rating_count = ask.buyer_rating_count
                 if ask.thread_key and not person.thread_key:
                     person.thread_key = ask.thread_key
                 inquiries_updated += 1
