@@ -49,7 +49,3 @@
   .buyer-pos { min-width: 0; }
 }
 
-/* The link test page (temporary). */
-.linktest { padding-left: 1.2em; }
-.linktest li { margin: 0 0 14px; }
-.linktest .subtitle { word-break: break-all; }

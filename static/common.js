@@ -27,6 +27,24 @@ function fromInputValue(value) {
   return value ? value + ":00" : null;
 }
 
+// The "Open chat" link. A chat is saved as a facebook.com address, which on an iPhone opens inside the in-app browser sheet that
+// this app's own links open in, not in the Messenger app. fb-messenger://user-thread/<id> goes straight to the app (tried on an
+// iPhone 2026-11-29; the other forms either stayed in the sheet or went through the Facebook app first). Computers keep the web
+// address, since that scheme means nothing there. An address that is not a Facebook chat is left as it is.
+function isTouchApple() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function chatHref(url) {
+  const m = isTouchApple() && /\/messages\/t\/(\d+)/.exec(url || "");
+  return m ? `fb-messenger://user-thread/${m[1]}` : url;
+}
+function chatLink(url) {
+  const href = chatHref(url);
+  const attrs = { href, class: "chat-link" };
+  if (href === url) Object.assign(attrs, { target: "_blank", rel: "noopener" }); // the app link needs no new window
+  return Global.el("a", attrs, ["Open chat"]);
+}
+
 function money(n) {
   return n == null ? "free" : `$${n}`;
 }

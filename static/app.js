@@ -190,7 +190,7 @@ function buildBuyer(p, item) {
     statusSelect(STATUS_LABELS, p.status, (value) => changeBuyer(p, item.id, { status: value }), `Status of ${p.buyer_name}`),
   ]);
   if (p.chat_url) {
-    actions.append(Global.el("a", { href: p.chat_url, target: "_blank", rel: "noopener", class: "chat-link" }, ["Open chat"]));
+    actions.append(chatLink(p.chat_url));
   }
   const li = Global.el("li", { class: `buyer buyer-${p.status}` }, [top, badges, actions]);
   if (p.note) li.append(Global.el("p", { class: "buyer-note" }, [p.note]));

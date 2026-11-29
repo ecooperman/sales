@@ -43,7 +43,7 @@ function pickupRow(p) {
     Global.el("button", { type: "button", class: "secondary-btn", onclick: () => setStatus(p, "no_show") }, ["No-show"]),
     Global.el("button", { type: "button", class: "secondary-btn", onclick: () => setStatus(p, "waiting") }, ["Back in line"]),
   ]);
-  if (p.chat_url) actions.append(Global.el("a", { href: p.chat_url, target: "_blank", rel: "noopener", class: "chat-link" }, ["Open chat"]));
+  if (p.chat_url) actions.append(chatLink(p.chat_url));
   row.append(actions);
   if (p.note) row.append(Global.el("p", { class: "buyer-note" }, [p.note]));
   return row;
