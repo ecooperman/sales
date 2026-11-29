@@ -153,11 +153,12 @@ def schedule(db: Session) -> List[schemas.ScheduledPickup]:
 
 # --- import --------------------------------------------------------------
 
-def import_items(db: Session, payload: schemas.ImportRequest) -> schemas.ImportResult:
+def import_items(db: Session, payload: schemas.ImportRequest, dry_run: bool = False) -> schemas.ImportResult:
     """Load items and the people who asked about them, safe to repeat: an item is matched by its title, a person by
     their chat id (`thread_key`) when there is one, else by name and first-message time. Seeing a person again only
-    adds what Facebook knows (that you replied, a new offer, the link): it never overwrites what you set here
-    (status, notes, pickup)."""
+    adds what Facebook knows (that you replied, an offer where none is recorded yet, the link): it never overwrites
+    what you set here (status, notes, pickup, an offer already on file). With `dry_run` nothing is saved: the counts say
+    what a real import would do."""
     items_created = inquiries_created = inquiries_updated = 0
     for entry in payload.items:
         item = db.query(models.Item).filter(models.Item.title == entry.title).first()
@@ -189,7 +190,7 @@ def import_items(db: Session, payload: schemas.ImportRequest) -> schemas.ImportR
             else:
                 if ask.replied:
                     person.replied = True
-                if ask.offer is not None:
+                if ask.offer is not None and person.offer is None:
                     person.offer = ask.offer
                 if ask.chat_url:
                     person.chat_url = ask.chat_url
@@ -197,5 +198,8 @@ def import_items(db: Session, payload: schemas.ImportRequest) -> schemas.ImportR
                     person.thread_key = ask.thread_key
                 inquiries_updated += 1
         db.flush()
-    db.commit()
+    if dry_run:
+        db.rollback()
+    else:
+        db.commit()
     return schemas.ImportResult(items_created=items_created, inquiries_created=inquiries_created, inquiries_updated=inquiries_updated)

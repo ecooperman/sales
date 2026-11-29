@@ -39,7 +39,7 @@ Endpoints (all under `/api`, all behind the sign-in gate):
 | `GET/POST /items/{id}/inquiries` | the queue for one item, first to ask first (`position`), or add a person |
 | `PATCH/DELETE /inquiries/{id}` | change a person: `status` (waiting, scheduled, picked_up, passed, no_show), `offer`, `note`, `chat_url`, `pickup_at`/`pickup_place`. Giving a pickup time schedules them; clearing it puts them back in line |
 | `GET /schedule` | everyone with a pickup time, soonest first |
-| `POST /import` | load items and people (the shape the Chrome extension will send). Safe to repeat: an item is matched by title, a person by chat id (`thread_key`) or name + first-message time; a repeat only adds what Facebook knows (replied, offer, link) and never overwrites status, notes or pickup |
+| `POST /import` (`?dry_run=true` saves nothing and just reports what it would do) | load items and people (the shape the Marketplace Sync Chrome extension sends). Safe to repeat: an item is matched by title, a person by chat id (`thread_key`) or name + first-message time; a repeat only adds what Facebook knows (replied, offer, link) and never overwrites status, notes, pickup or an offer already on file |
 | `GET /me`, `GET /version` | who is signed in; the deployed commit |
 
 One-off load from a file (names buyers, so keep it in the ignored `seed/` folder):

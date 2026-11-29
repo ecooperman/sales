@@ -111,3 +111,21 @@ def test_no_route_is_reachable_without_signing_in(production):
         if concrete == "/api/version":
             continue
         assert resp.status_code in (302, 401), (method, path, resp.status_code)
+
+
+EXTENSION = "chrome-extension://nnldcaihgiilipfhnfmkfmdijfpjjohd"
+
+
+def test_the_marketplace_extension_can_import_only_when_its_address_is_trusted(person, monkeypatch):
+    """The extension posts from its own origin with the person's session cookie. The cross-site guard refuses that unless the
+    extension's address is listed in CSRF_TRUSTED_ORIGINS (README, 'Set it up')."""
+    alice = person(ALICE)
+    headers = {"Origin": EXTENSION, "Sec-Fetch-Site": "none"}
+    body = {"items": []}
+    monkeypatch.setattr(settings, "CSRF_TRUSTED_ORIGINS", None)
+    assert alice.post("/api/import?dry_run=true", json=body, headers=headers).status_code == 403
+    monkeypatch.setattr(settings, "CSRF_TRUSTED_ORIGINS", EXTENSION)
+    assert alice.post("/api/import?dry_run=true", json=body, headers=headers).status_code == 200
+    # Trusting the extension does not let a stranger in: the person must still be signed in as an administrator.
+    stranger = person(STRANGER)
+    assert stranger.post("/api/import?dry_run=true", json=body, headers=headers).status_code == 403

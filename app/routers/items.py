@@ -77,5 +77,6 @@ def schedule(db: Session = Depends(get_db)):
 
 
 @router.post("/import", response_model=schemas.ImportResult)
-def import_items(data: schemas.ImportRequest, db: Session = Depends(get_db)):
-    return crud.import_items(db, data)
+def import_items(data: schemas.ImportRequest, dry_run: bool = False, db: Session = Depends(get_db)):
+    """`?dry_run=true` reports what the import would do and saves nothing (the extension shows it before saving)."""
+    return crud.import_items(db, data, dry_run=dry_run)
