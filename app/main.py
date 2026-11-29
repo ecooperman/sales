@@ -70,6 +70,7 @@ def _render(name: str):
 
 app.get("/", response_class=HTMLResponse)(_render("index.html"))
 app.get("/pickups.html", response_class=HTMLResponse)(_render("pickups.html"))
+app.get("/linktest.html", response_class=HTMLResponse)(_render("linktest.html"))  # temporary: which link opens a chat in the Messenger app (see static/linktest.js)
 
 
 # Cache-Control for every response: no-store, except a versioned script/stylesheet/image (?v=<hash>), kept for a year - see shared_python/pages.py.
