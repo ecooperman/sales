@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+  {% include "shared_head.html" %}
+  <title>Sales - Chrome extension</title>
+  <link rel="stylesheet" href="{{ asset('style.css') }}" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>The Chrome extension</h1>
+    <p class="subtitle">Marketplace Sync reads your Facebook Marketplace Selling inbox and sends it here: who asked about each thing you are selling, in what order, and any price they named. It never sends a message.</p>
+  </header>
+
+  <div id="app-nav-mount"></div>
+
+  <main>
+    <div id="page-message" class="page-message hidden"></div>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">0</span>What you need first</h2>
+      <ul class="plain-list">
+        <li><strong>Chrome</strong> (or Edge or Brave, which are built on it), on a computer. It does not work on a phone, or in Safari or Firefox.</li>
+        <li>One Chrome profile that is <strong>signed in to Facebook and to this app</strong>. The extension borrows both sign-ins and never sees a password.</li>
+        <li>A Sales account that is an <strong>administrator</strong>. The extension saves to your own list through your sign-in, so it works only for the person signed in.</li>
+        <li>A computer that can <strong>stay awake</strong> for the first sync (see step 5). About twenty minutes for the setup, once per computer.</li>
+      </ul>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">1</span>Download it <span id="ext-version" class="step-optional"></span></h2>
+      <div id="ext-download"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">2</span>Install it in Chrome</h2>
+      <ol class="steps-list">
+        <li><strong>Unzip the download.</strong> On a Mac, double-click the file. On Windows, right-click it and choose <em>Extract All</em>, then <em>Extract</em>. You get a folder. Open it: you should see a file called <code>manifest.json</code> straight away. If you only see another folder, open that one instead.</li>
+        <li><strong>Move that folder somewhere permanent</strong>, such as Documents (not Downloads, which gets cleared out). Chrome runs the extension from that folder, so if you delete or move the folder the extension stops working.</li>
+        <li>In Chrome, type <code>chrome://extensions</code> in the address bar and press Enter. Turn on <strong>Developer mode</strong> with the switch at the top right.</li>
+        <li>Press <strong>Load unpacked</strong> and choose the folder that holds <code>manifest.json</code>. The extension, called <em>Marketplace Sync</em>, now appears in the list.</li>
+        <li>Click the <strong>puzzle-piece icon</strong> at the top right of Chrome, find <em>Marketplace Sync</em> and click the pin beside it, so its button stays in the toolbar.</li>
+      </ol>
+      <p class="hint">Because it is installed from a folder rather than the Chrome Web Store, Chrome may remind you at start-up that you have a developer-mode extension. That is expected; dismiss it.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">3</span>Let the server accept it <span class="step-optional">administrator, once</span></h2>
+      <p>This app refuses any change that does not come from its own pages (a guard against other websites making your browser change things), and an extension is not one of its pages, so the extension's address has to be on the server's list. This extension's address never changes:</p>
+      <p><code class="copy-line">chrome-extension://nnldcaihgiilipfhnfmkfmdijfpjjohd</code></p>
+      <ol class="steps-list">
+        <li>Sign in to the server (the droplet) and open the shared settings file: <code>sudo vi /etc/personal-apps/shared.env</code></li>
+        <li>Find the line that starts <code>CSRF_TRUSTED_ORIGINS=</code>. It is a comma-separated list, so if another extension's address is already on it (the Web Capture extension's, for example), put a comma after it and add this one. If there is no such line, add one. For example: <code>CSRF_TRUSTED_ORIGINS=chrome-extension://&lt;the other id&gt;,chrome-extension://nnldcaihgiilipfhnfmkfmdijfpjjohd</code></li>
+        <li>Save the file, then restart this app: <code>sudo systemctl restart sales</code>. (Every app reads that file, so restart another app too if you want the same extension to reach it. Sales is the only one this extension talks to.)</li>
+      </ol>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">4</span>Check the connection</h2>
+      <ol class="steps-list">
+        <li>Open this app in the same Chrome and sign in, if you are not already.</li>
+        <li>Click the extension's icon in the toolbar and press <strong>Check the connection to Sales</strong>. It saves nothing.</li>
+        <li>It should say <em>Connected: signed in to Sales, and it accepts this extension.</em></li>
+      </ol>
+      <ul class="plain-list">
+        <li><em>Not signed in to ...</em>: open this app in the same Chrome, sign in, and check again.</li>
+        <li><em>... refused this</em> and a mention of the request not coming from the app: step 3 is not done yet, or the server was not restarted afterwards.</li>
+        <li><em>... refused this</em> with anything else: the account you are signed in with is not an administrator.</li>
+      </ul>
+      <p class="hint">The icon's menu also has <strong>Open the Selling inbox</strong>, and <strong>Options</strong> (right-click the icon) holds the address of this app. It already points here; only change it to try a copy running on your own computer.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">5</span>Sync your Selling inbox</h2>
+      <ol class="steps-list">
+        <li>Click the extension's icon and press <strong>Open the Selling inbox</strong> (or go to <code>facebook.com/marketplace/inbox</code> yourself and choose the <strong>Selling</strong> tab). A small <strong>Sync to Sales</strong> panel appears at the bottom left of the page.</li>
+        <li><strong>Keep that window visible and the computer awake.</strong> Press <strong>Sync</strong>. It loads the whole inbox, then opens each conversation that is new or has changed since your last sync, one at a time, a few seconds each, scrolling long chats up to their first message. The window can sit behind your work, but not minimised, covered, or on another tab: Chrome slows or freezes a hidden tab. When a Mac sleeps or its display turns off, Chrome stops running pages and the sync pauses until you are back. Running <code>caffeinate -di</code> in Terminal holds sleep off until you press Ctrl+C.</li>
+        <li>The <strong>first</strong> sync reads every conversation, so with a couple of hundred it takes twenty minutes or more. Later syncs read only what is new or changed, usually a few seconds.</li>
+        <li>When it has read everything it asks this app what it would do and shows you, for example: <em>Ready to save: 6 new people, 0 new listings, 181 already known.</em> <strong>Nothing has been saved yet.</strong> Press <strong>Save to Sales</strong>, or <strong>Discard</strong> to throw the reading away.</li>
+        <li>Open <a href="/">Items</a>: each thing you are selling is there with the people who asked, first to ask first.</li>
+      </ol>
+      <ul class="plain-list">
+        <li><strong>Stop</strong> ends the reading early. What was read so far can still be saved.</li>
+        <li><strong>Read every conversation again</strong> (the tick box) re-reads every conversation, not just what changed. Use it after an update that changed how conversations are read, or if something looks wrong. It does not open a buyer's profile again when their rating is already on file and their conversation has not changed.</li>
+        <li><strong>Nothing is lost to a reload, a sleep or a lost connection.</strong> Each conversation read is kept in the browser as it is read. If the page was reloaded, the run was stopped, or this app could not be reached, the panel offers <strong>Review and save</strong> (what was read), <strong>Sync</strong> (carry on with only the conversations not yet read), or <strong>Discard</strong>.</li>
+        <li>If <strong>five conversations in a row</strong> cannot be read, the sync stops, says why, and shows what it had read, rather than waiting out the rest of the inbox. Reload the page and press Sync to carry on from there.</li>
+        <li>The preview lists conversations that <strong>could not be read</strong> and why, and buyers whose <strong>rating</strong> could not be read (they keep the rating already on file). Both are tried again next time. <em>The start of the chat did not load</em> means a long chat's first message never appeared; nothing wrong is saved for it, and the next sync tries again.</li>
+      </ul>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">6</span>What it gets, and how it is used</h2>
+      <div class="table-wrap">
+        <table class="plain-table">
+          <thead><tr><th>From Facebook</th><th>Here</th></tr></thead>
+          <tbody>
+            <tr><td>The buyer's first name and the listing's title</td><td>The person, under that item (an item is matched by its title)</td></tr>
+            <tr><td>The time of the buyer's <strong>first message</strong></td><td>The order people asked in (first to ask is first)</td></tr>
+            <tr><td>Whether you replied</td><td>"you replied"</td></tr>
+            <tr><td>A <code>$</code> amount in the buyer's messages (the last one, unless it is just the asking price)</td><td>Their offer, <strong>only if none is on file yet</strong>. It is a guess, so check it.</td></tr>
+            <tr><td>The buyer's first messages (first 300 characters)</td><td>The note, <strong>only for a new person</strong></td></tr>
+            <tr><td>The chat's address</td><td>The "Open chat" link, and how the person is recognised next time</td></tr>
+            <tr><td>The listing's address and price</td><td>The listing's link and asking price (a price is only filled in when there is none)</td></tr>
+            <tr><td>The buyer's Facebook rating, from their profile</td><td>The star badge; <strong>replaced</strong> by each new reading, since it is Facebook's number, not yours</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Syncing again never changes a person's status, note, pickup time or an offer already on file, and never makes a second copy of someone it has seen. The one thing a later sync moves is when they first asked, and only <em>earlier</em>, if it finds an earlier first message.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">7</span>How the order is worked out, and how to check it</h2>
+      <p>Each person's place comes from the time of their <strong>first message</strong> in the chat, shown on their line as "asked ...". Facebook does not print a date beside each message: it prints a full date for messages from earlier days, a weekday for the last week (<em>Tuesday 5:11am</em>), or just a time for today, and the extension works the day out from that. Two people whose first messages fall in the same minute are ordered by the order they were saved, not by who wrote first.</p>
+      <p><strong>To check one:</strong> open their chat on Facebook, scroll to the very top, and <strong>hover your mouse over their first message</strong>. A small tooltip shows its time (and the weekday or date). It should match the "asked" time here. Nothing else on the page shows the date.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">8</span>What it does, and does not do</h2>
+      <p>It runs only on <code>facebook.com/marketplace/*</code> and is <strong>read-only</strong>. On the Selling inbox it clicks exactly five things: a conversation in the list (to open it, as you would), the popup's <em>Chat settings</em> button (to read the chat's address from the menu, which it only reads), the popup's <em>View buyer</em> link (opens their profile over the inbox, to read the rating), that profile's <em>Close</em> button, and <em>Close chat</em>. It also presses the browser's own Back, only to leave a profile that opened as a page. It never types, never sends or drafts a message, never touches Archive, Delete, Block or Report, and never opens a personal (non-Marketplace) conversation. Opening a conversation marks it read, as it would for you. Its only network call is to this app, and only when you press Save or Check.</p>
+      <div class="notice">
+        <strong>Be aware of the risk.</strong> Meta's terms prohibit automated collection from Facebook, and an account that looks automated can be limited. The extension keeps to the pace of a person (a pause between conversations, only what changed), but that does not make it permitted. Facebook also changes its pages often; when it does, the extension can stop working or read wrongly, which is why it shows you what it found before anything is saved. If a sync reports many conversations "could not be read", the page has probably changed and the extension needs updating.
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">9</span>Updating to a new version</h2>
+      <ol class="steps-list">
+        <li>Download the new zip above and unzip it.</li>
+        <li><strong>Copy its files over the folder you installed from</strong>, replacing what is there. Do not remove the extension from Chrome and add it again: that wipes what it remembers about which conversations it has read, and the next sync would read them all again.</li>
+        <li>Go to <code>chrome://extensions</code> and press the circular <strong>reload</strong> arrow on <em>Marketplace Sync</em>. The version number shown there should now match the one on this page.</li>
+        <li><strong>Reload the Facebook tab.</strong> A page opened before the update still runs the old code.</li>
+      </ol>
+    </section>
+
+    <section class="step">
+      <h2><span class="step-num" aria-hidden="true">10</span>If something goes wrong</h2>
+      <ul class="plain-list">
+        <li><strong>No "Sync to Sales" panel.</strong> You must be on <code>facebook.com/marketplace/inbox</code>. Reload the page, and check at <code>chrome://extensions</code> that the extension is on.</li>
+        <li><strong>The sync is not moving.</strong> The window is probably hidden or the computer asleep. Bring the Facebook window to the front and keep the computer awake (step 5).</li>
+        <li><strong>Saving fails.</strong> The panel says why and keeps what was read ("Try saving again"). Check the connection (step 4).</li>
+        <li><strong>A buyer is in the wrong place.</strong> Check their first message by hovering (step 7). If the time here is wrong, it can be corrected by hand: open the person and change their "First asked" time.</li>
+        <li><strong>Many conversations "could not be read".</strong> Facebook has probably changed its page. Do not save a bad reading: press Discard, and ask for the extension to be updated.</li>
+      </ul>
+    </section>
+
+    <div id="app-version"></div>
+  </main>
+
+  <script src="{{ shared_asset('theme.js') }}"></script>
+  <script src="{{ shared_asset('icons.js') }}"></script>
+  <script src="{{ asset('version.js') }}"></script>
+  <script src="{{ asset('nav.js') }}"></script>
+  <script src="{{ asset('common.js') }}"></script>
+  <script src="{{ asset('extension.js') }}"></script>
+</body>
+</html>

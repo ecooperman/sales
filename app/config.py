@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 HOST = "127.0.0.1"
 PORT = 8100
@@ -23,3 +24,7 @@ DEV_USER_EMAIL = os.environ.get("DEV_USER_EMAIL", "dev@localhost.test").strip().
 ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
 if ENV != "production":
     ADMIN_EMAILS.add(DEV_USER_EMAIL)
+
+# The Chrome extension's download: the newest zip in this folder is what /extension.html offers (built and versioned in
+# chrome-extensions/marketplace-sync-chrome-extension; its release.py writes the zip here).
+EXTENSION_DIR = Path(__file__).parent.parent / "extension"

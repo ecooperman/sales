@@ -49,3 +49,112 @@
   .buyer-pos { min-width: 0; }
 }
 
+
+/* The extension page (extension.html): numbered steps, lists, a table and a caution. */
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+
+.step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.step h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.step p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.step-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.step-optional {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.plain-list,
+.steps-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.steps-list li,
+.plain-list li {
+  margin-bottom: 8px;
+}
+
+.step code {
+  font-size: 13px;
+  background: var(--accent-bg);
+  border-radius: 4px;
+  padding: 1px 5px;
+  overflow-wrap: anywhere;
+}
+
+.step .copy-line {
+  display: inline-block;
+  padding: 6px 10px;
+  user-select: all;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 0 12px;
+}
+
+.plain-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.plain-table th,
+.plain-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notice {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--warning, var(--border-strong));
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.55;
+}

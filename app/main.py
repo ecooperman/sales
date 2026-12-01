@@ -11,6 +11,7 @@ from shared_python import accounts_gate, feedback_relay, oidc_login, owned, page
 from . import access, schemas
 from .config import SHARED_ASSETS_BASE
 from .routers import items, stats, users
+from . import extension
 
 # Schema is owned by Alembic migrations (see migrations/) - run
 # `alembic upgrade head` before starting the app rather than relying on
@@ -70,12 +71,14 @@ def _render(name: str):
 
 app.get("/", response_class=HTMLResponse)(_render("index.html"))
 app.get("/pickups.html", response_class=HTMLResponse)(_render("pickups.html"))
+app.get("/extension.html", response_class=HTMLResponse)(_render("extension.html"))
 
 
 # Cache-Control for every response: no-store, except a versioned script/stylesheet/image (?v=<hash>), kept for a year - see shared_python/pages.py.
 pages.install_cache_headers(app)
 
 app.include_router(items.router)
+app.include_router(extension.router)
 app.include_router(users.router)
 app.include_router(stats.router)
 feedback_relay.install(app, "sales")  # Send feedback in the menu, passed on to the dashboard's inbox (behind the accounts gate)
