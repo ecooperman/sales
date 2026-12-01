@@ -320,5 +320,25 @@ addForm.addEventListener("submit", async (e) => {
   }
 });
 
+// "How this app works": open the first time, and remembered as closed once you close it (in this browser only; it works without storage).
+(() => {
+  const card = document.getElementById("how-it-works");
+  const KEY = "sales-how-it-works-closed";
+  if (!card) return;
+  try {
+    if (localStorage.getItem(KEY) === "1") card.open = false;
+  } catch (err) {
+    /* storage blocked: stays open */
+  }
+  card.addEventListener("toggle", () => {
+    try {
+      if (card.open) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, "1");
+    } catch (err) {
+      /* storage blocked: not remembered */
+    }
+  });
+})();
+
 loadItems().catch((err) => Global.showMessage(err.message, "error"));
 Global.iconifyButtons && Global.iconifyButtons(document.body);

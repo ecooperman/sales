@@ -158,3 +158,38 @@
   font-size: 14px;
   line-height: 1.55;
 }
+
+/* The "How this app works" card at the top of the Items page. */
+.how-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 18px;
+  margin-bottom: 16px;
+}
+
+.how-card summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.how-card[open] summary {
+  margin-bottom: 4px;
+}
+
+.how-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.how-list li {
+  margin-bottom: 10px;
+}
+
+.how-list a {
+  color: var(--accent);
+}
