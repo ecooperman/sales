@@ -194,7 +194,9 @@ def import_items(db: Session, payload: schemas.ImportRequest, dry_run: bool = Fa
     their chat id (`thread_key`) when there is one, else by name and first-message time. Seeing a person again only
     adds what Facebook knows (that you replied, an offer where none is recorded yet, the link, the buyer's rating, which the
     latest reading replaces): it never overwrites
-    what you set here (status, notes, pickup, an offer already on file). With `dry_run` nothing is saved: the counts say
+    what you set here (status, notes, pickup, an offer already on file). The one thing it does move is the time they first
+    asked, and only EARLIER: a first reading made from a chat whose start had not loaded gave a later time than the truth, and
+    the queue goes by that time. With `dry_run` nothing is saved: the counts say
     what a real import would do."""
     items_created = inquiries_created = inquiries_updated = 0
     for entry in payload.items:
@@ -236,6 +238,8 @@ def import_items(db: Session, payload: schemas.ImportRequest, dry_run: bool = Fa
                     person.buyer_rating_count = ask.buyer_rating_count
                 if ask.thread_key and not person.thread_key:
                     person.thread_key = ask.thread_key
+                if ask.first_asked_at < person.first_asked_at:  # an earlier first message is the truth; a later one never moves them down
+                    person.first_asked_at = ask.first_asked_at
                 inquiries_updated += 1
         db.flush()
     if dry_run:

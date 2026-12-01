@@ -43,6 +43,28 @@ def test_importing_again_keeps_what_you_set_here_but_adds_what_facebook_knows(cl
     assert (rachel["replied"], rachel["offer"], rachel["chat_url"]) == (True, 20, "https://www.facebook.com/messages/t/123/")  # learned, offer kept
 
 
+def test_a_later_import_moves_a_buyer_up_when_it_finds_an_earlier_first_message_but_never_down(client):
+    """A chat read before its start had loaded gave a late time; reading it again properly corrects it, and a hand edit that
+    put someone earlier than Facebook's time is not undone."""
+    def buyers(item_id):
+        return {p["buyer_name"]: p for p in client.get(f"/api/items/{item_id}/inquiries").json()}
+
+    client.post("/api/import", json={"items": [{"title": "Lamp", "inquiries": [
+        {"buyer_name": "Isabella", "first_asked_at": "2026-11-23T13:37:00", "thread_key": "i1"},
+        {"buyer_name": "Sam", "first_asked_at": "2026-11-22T09:00:00", "thread_key": "s1"}]}]})
+    item_id = client.get("/api/items").json()[0]["id"]
+    assert [p["buyer_name"] for p in sorted(buyers(item_id).values(), key=lambda p: p["position"])] == ["Sam", "Isabella"]
+    client.post("/api/import", json={"items": [{"title": "Lamp", "inquiries": [
+        {"buyer_name": "Isabella", "first_asked_at": "2026-11-21T21:27:00", "thread_key": "i1"}]}]})
+    now = buyers(item_id)
+    assert now["Isabella"]["first_asked_at"] == "2026-11-21T21:27:00" and now["Isabella"]["position"] == 1
+    assert now["Sam"]["position"] == 2
+    # a later reading does not push her back down
+    client.post("/api/import", json={"items": [{"title": "Lamp", "inquiries": [
+        {"buyer_name": "Isabella", "first_asked_at": "2026-11-23T13:37:00", "thread_key": "i1"}]}]})
+    assert buyers(item_id)["Isabella"]["first_asked_at"] == "2026-11-21T21:27:00"
+
+
 def test_an_import_fills_an_empty_offer_but_never_replaces_one_already_on_file(client):
     client.post("/api/import", json={"items": [{"title": "Lamp", "inquiries": [{"buyer_name": "May", "first_asked_at": "2026-11-22T09:39:00"}]}]})
     ask = {"buyer_name": "May", "first_asked_at": "2026-11-22T09:39:00", "offer": 12}
