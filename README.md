@@ -133,3 +133,4 @@ upgrade head`, and restarts the service. Needs these repo secrets set once
 
 - The Chrome extension that reads the Selling inbox is `chrome-extensions/marketplace-sync-chrome-extension` (a Sync button posting to `POST /api/import`).
 - Facebook's times are local with no zone, and are stored as given (naive local time).
+- The queue order is each buyer's `first_asked_at`, set by the extension from the time of their first message. Facebook prints those times as wording ("Friday 3:02pm", "Yesterday"), so the extension works out the day from the day of the sync, to the minute, and a later sync does not revise it. See "How the order is worked out" in the extension's README; edit the "asked" field on a person to correct one.
