@@ -8,6 +8,8 @@ Global.buildNav(
     { href: "/", icon: "list", label: "Items", active: salesActive === "items" },
     { href: "/pickups.html", icon: "calendar", label: "Pickups", active: salesActive === "pickups" },
     { href: "/extension.html", icon: "download", label: "Extension", active: salesActive === "extension" },
+    // The tutorials live on the Items page: from another page this goes there, and the page opens the menu (?tutorials=1).
+    { icon: "help", label: "Tutorials", onclick: () => (window.Tutorials ? Tutorials.openMenu() : location.assign("/?tutorials=1")) },
     { icon: "refresh", label: "Refresh", onclick: () => location.reload() },
   ],
   "app-nav-mount"
@@ -16,3 +18,14 @@ Global.buildNav(
 // The signed-in person's email and a Log out link in the page header (this app signs in through the shared front door; /api/me
 // says where Log out goes).
 Global.mountUserBadge();
+
+// The tutorials point at the menu through data-tour attributes. The shared nav is built from the items above (and replaces the mount),
+// so the attributes go on once it exists.
+const tourNav = document.querySelector(".app-nav");
+if (tourNav) {
+  tourNav.setAttribute("data-tour", "nav");
+  const pickupsLink = tourNav.querySelector('a[href="/pickups.html"]');
+  if (pickupsLink) pickupsLink.setAttribute("data-tour", "nav-pickups");
+  const tutorialsLink = [...tourNav.querySelectorAll("button.app-nav-link")].find((b) => b.textContent.trim().startsWith("Tutorials"));
+  if (tutorialsLink) tutorialsLink.setAttribute("data-tour", "nav-tutorials");
+}

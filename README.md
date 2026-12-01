@@ -97,6 +97,14 @@ a matter of swapping `DATABASE_URL` in `app/database.py` (and
 installing a driver (`psycopg`), and running `alembic upgrade head` against
 the new database - no application code depends on SQLite specifics.
 
+## Tutorials
+
+The Items page has a **Tutorials** entry in the menu (from another page it goes to `/?tutorials=1`, which opens the menu). It is the first use of the shared tutorial layer
+(`tutorial.js` in shared-assets, see its README). `static/tutorials.js` holds the two tutorials as plain data: "Find your way around" (points only) and "Add an item and see
+who asked" (fills the Add item form but stops before saving, and says what the button would do). Neither creates, changes or sends anything: the shared runner stops form
+submits and clicks outside the highlighted thing while a tutorial runs. Steps point at `data-tour="..."` attributes in `templates/index.html`, `static/app.js` and `static/nav.js`,
+and `tests/test_tutorials.py` fails if a step's target is not in the page - keep the attributes when restyling.
+
 ## Deploying
 
 Runs as a systemd service on the Digital Ocean droplet at sell.evancooperman.com, reached through a

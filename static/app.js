@@ -49,7 +49,7 @@ function buildItemCard(item, startOpen) {
   const price = Global.el("span", { class: "item-price" }, [money(item.asking_price)]);
   const status = Global.el("span", { class: `status-pill item-${item.status}` }, [ITEM_STATUS_LABELS[item.status] || item.status]);
   const counts = Global.el("span", { class: "item-counts" }, [summaryLine(item)]);
-  const header = Global.el("button", { type: "button", class: "item-header", "aria-expanded": "false" }, [
+  const header = Global.el("button", { type: "button", class: "item-header", "aria-expanded": "false", "data-tour": "item-header" }, [
     Global.el("span", { class: "item-header-main" }, [title, price, status]),
     counts,
   ]);
@@ -81,7 +81,7 @@ function buildBody(item, state) {
   if (item.listing_url) {
     toolbar.append(Global.el("a", { href: item.listing_url, target: "_blank", rel: "noopener", class: "chat-link" }, ["Listing"]));
   }
-  const buyers = Global.el("ol", { class: "buyers" });
+  const buyers = Global.el("ol", { class: "buyers", "data-tour": "buyers" });
   state.buyersEl = buyers;
   const addForm = buildAddBuyer(item);
   state.bodyEl.append(toolbar, buyers, addForm);
@@ -192,7 +192,7 @@ function buildBuyer(p, item) {
   if (p.chat_url) {
     actions.append(chatLink(p.chat_url));
   }
-  const li = Global.el("li", { class: `buyer buyer-${p.status}` }, [top, badges, actions]);
+  const li = Global.el("li", { class: `buyer buyer-${p.status}`, "data-tour": "buyer" }, [top, badges, actions]);
   if (p.note) li.append(Global.el("p", { class: "buyer-note" }, [p.note]));
   const edit = Global.el("button", { type: "button", class: "secondary-btn", onclick: () => openBuyerEditor(li, p, item) }, ["Edit"]);
   actions.append(edit);
@@ -249,7 +249,7 @@ function openBuyerEditor(li, p, item) {
 }
 
 function buildAddBuyer(item) {
-  const toggle = Global.el("button", { type: "button", class: "add-toggle" }, ["Add person"]);
+  const toggle = Global.el("button", { type: "button", class: "add-toggle", "data-tour": "add-person" }, ["Add person"]);
   const name = Global.el("input", { type: "text", required: "required", placeholder: "Who asked" });
   const asked = Global.el("input", { type: "datetime-local", required: "required" });
   const offer = Global.el("input", { type: "number", min: "0", step: "1", placeholder: "only if they offered" });

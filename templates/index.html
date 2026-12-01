@@ -3,10 +3,11 @@
 <head>
   {% include "shared_head.html" %}
   <title>Sales</title>
+  <link rel="stylesheet" href="{{ shared_asset('tutorial.css') }}" />
   <link rel="stylesheet" href="{{ asset('style.css') }}" />
 </head>
 <body>
-  <header class="app-header">
+  <header class="app-header" data-tour="page-header">
     <h1>Sales</h1>
     <p class="subtitle">What you are selling, who asked first, and any offers.</p>
   </header>
@@ -16,20 +17,20 @@
   <main>
     <div id="page-message" class="page-message hidden"></div>
 
-    <button id="show-add-item" type="button" class="add-toggle">Add item</button>
+    <button id="show-add-item" type="button" class="add-toggle" data-tour="add-item">Add item</button>
 
     <form id="new-item-form" class="add-card hidden">
       <div class="field">
         <label for="new-title">What is it <span class="required">*</span></label>
-        <input id="new-title" type="text" required placeholder="e.g. Wayfair L-Shaped Desk" />
+        <input id="new-title" data-tour="new-item-title" type="text" required placeholder="e.g. Wayfair L-Shaped Desk" />
       </div>
       <div class="field">
         <label for="new-price">Asking price ($, blank for free)</label>
-        <input id="new-price" type="number" min="0" step="1" inputmode="numeric" />
+        <input id="new-price" data-tour="new-item-price" type="number" min="0" step="1" inputmode="numeric" />
       </div>
       <div class="item-actions">
-        <button type="submit" class="save-btn">Add item</button>
-        <button type="button" id="cancel-add-item" class="cancel-btn">Cancel</button>
+        <button type="submit" class="save-btn" data-tour="save-new-item">Add item</button>
+        <button type="button" id="cancel-add-item" class="cancel-btn" data-tour="cancel-new-item">Cancel</button>
       </div>
     </form>
 
@@ -39,14 +40,14 @@
         <span id="item-count" class="list-count"></span>
         <div class="list-controls">
           <label class="sort-control">Show
-            <select id="people-filter" aria-label="Which buyers to show">
+            <select id="people-filter" data-tour="people-filter" aria-label="Which buyers to show">
               <option value="all">Everyone who asked</option>
               <option value="open">Only people still in line</option>
             </select>
           </label>
         </div>
       </div>
-      <div id="items-list" class="item-list"></div>
+      <div id="items-list" class="item-list" data-tour="items-list"></div>
     </section>
 
     <div id="app-version"></div>
@@ -54,9 +55,11 @@
 
   <script src="{{ shared_asset('theme.js') }}"></script>
   <script src="{{ shared_asset('icons.js') }}"></script>
+  <script src="{{ shared_asset('tutorial.js') }}"></script>
   <script src="{{ asset('version.js') }}"></script>
   <script src="{{ asset('nav.js') }}"></script>
   <script src="{{ asset('common.js') }}"></script>
   <script src="{{ asset('app.js') }}"></script>
+  <script src="{{ asset('tutorials.js') }}"></script>
 </body>
 </html>
