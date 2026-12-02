@@ -195,7 +195,7 @@ Tutorials.register([
       },
       {
         target: '[data-tour="buyer-status"]',
-        text: "Status is where you record what is happening with this person: Waiting, Scheduled, Picked up, Passed or No-show. Changing it saves straight away and updates the counts on the card, so we only point at it here.",
+        text: "Status is where you record what is happening with this person: Waiting, Interested (they said they want it), Scheduled, Picked up, Passed or No-show. Changing it saves straight away and updates the counts on the card, so we only point at it here.",
         before: async () => {
           tourOpenFirstItem();
           await tourWhenBuyersLoaded();

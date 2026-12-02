@@ -38,6 +38,7 @@ async function loadItems() {
 
 function summaryLine(item) {
   const bits = [`${item.total} asked`];
+  if (item.interested) bits.push(`${item.interested} interested`);
   if (item.waiting) bits.push(`${item.waiting} waiting`);
   if (item.scheduled) bits.push(`${item.scheduled} scheduled`);
   if (item.best_offer != null) bits.push(`best offer ${money(item.best_offer)}`);
@@ -136,7 +137,7 @@ async function loadBuyers(itemId) {
   if (!state || !state.buyersEl) return;
   const people = await Global.withLoading(state.buyersEl, api(`${API}/items/${itemId}/inquiries`));
   state.buyersEl.replaceChildren();
-  const shown = showFilter === "open" ? people.filter((p) => p.status === "waiting" || p.status === "scheduled") : people;
+  const shown = showFilter === "open" ? people.filter((p) => IN_LINE.includes(p.status)) : people;
   if (!shown.length) {
     state.buyersEl.append(Global.el("li", { class: "empty" }, [people.length ? "Nobody left in line." : "Nobody has asked yet."]));
   }

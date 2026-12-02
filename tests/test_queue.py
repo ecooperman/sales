@@ -45,6 +45,38 @@ def test_giving_a_pickup_time_schedules_the_person_and_clearing_it_puts_them_bac
     assert client.get("/api/schedule").json() == []
 
 
+def test_interested_people_get_their_own_count_and_keep_their_place_in_line(client, item):
+    first = ask(client, item["id"], "First", "2026-11-21T10:00:00")
+    second = ask(client, item["id"], "Second", "2026-11-21T11:00:00")
+    ask(client, item["id"], "Third", "2026-11-21T12:00:00")
+    got = client.patch(f"/api/inquiries/{second['id']}", json={"status": "interested"})
+    assert got.status_code == 200 and got.json()["status"] == "interested"
+    summary = client.get("/api/items").json()[0]
+    assert (summary["total"], summary["interested"], summary["waiting"], summary["scheduled"]) == (3, 1, 2, 0)
+    people = client.get(f"/api/items/{item['id']}/inquiries").json()
+    assert [(p["buyer_name"], p["position"]) for p in people] == [("First", 1), ("Second", 2), ("Third", 3)]  # first to ask still goes first
+    assert client.patch(f"/api/inquiries/{first['id']}", json={"status": "keen"}).status_code == 422  # still only the known statuses
+
+
+def test_a_pickup_time_schedules_an_interested_person_too(client, item):
+    person = ask(client, item["id"], "Keen", "2026-11-22T09:52:00")
+    client.patch(f"/api/inquiries/{person['id']}", json={"status": "interested"})
+    client.patch(f"/api/inquiries/{person['id']}", json={"pickup_at": "2026-11-28T15:00:00"})
+    assert client.get(f"/api/items/{item['id']}/inquiries").json()[0]["status"] == "scheduled"
+    assert [p["buyer_name"] for p in client.get("/api/schedule").json()] == ["Keen"]
+
+
+def test_the_page_offers_interested_and_counts_it_as_still_in_line():
+    from pathlib import Path
+
+    static = Path(__file__).resolve().parent.parent / "static"
+    common = (static / "common.js").read_text()
+    assert 'interested: "Interested"' in common
+    assert 'const IN_LINE = ["waiting", "interested", "scheduled"]' in common
+    app_js = (static / "app.js").read_text()
+    assert "IN_LINE.includes(p.status)" in app_js and "item.interested" in app_js
+
+
 def test_schedule_is_soonest_first_and_names_the_item(client, item):
     a = ask(client, item["id"], "Later", "2026-11-21T10:00:00")
     b = ask(client, item["id"], "Sooner", "2026-11-22T10:00:00")

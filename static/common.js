@@ -3,11 +3,14 @@ const API = "/api";
 
 const STATUS_LABELS = {
   waiting: "Waiting",
+  interested: "Interested",
   scheduled: "Scheduled",
   picked_up: "Picked up",
   passed: "Passed",
   no_show: "No-show",
 };
+// "Still in line": everyone not yet settled one way or the other (the Show filter on the Items page).
+const IN_LINE = ["waiting", "interested", "scheduled"];
 const ITEM_STATUS_LABELS = { active: "Active", pending: "Pending", sold: "Sold", gone: "Gone" };
 
 // "Sat Nov 21 - 6:08 PM" from a local ISO time like 2026-11-21T18:08:00 (Facebook's times are local, with no zone).

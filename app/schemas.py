@@ -4,7 +4,7 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ItemStatus = Literal["active", "pending", "sold", "gone"]
-InquiryStatus = Literal["waiting", "scheduled", "picked_up", "passed", "no_show"]
+InquiryStatus = Literal["waiting", "interested", "scheduled", "picked_up", "passed", "no_show"]
 
 
 class Me(BaseModel):
@@ -43,8 +43,10 @@ class Item(BaseModel):
     status: str
     listing_url: Optional[str] = None
     notes: Optional[str] = None
-    # The queue at a glance: how many people asked, how many are still waiting, how many have a pickup time, the best offer.
+    # The queue at a glance: how many people asked, how many said they want it, how many are still waiting, how many have a pickup
+    # time, the best offer.
     total: int = 0
+    interested: int = 0
     waiting: int = 0
     scheduled: int = 0
     best_offer: Optional[int] = None

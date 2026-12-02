@@ -75,6 +75,7 @@ def _summary(item: models.Item) -> schemas.Item:
         listing_url=item.listing_url,
         notes=item.notes,
         total=len(people),
+        interested=sum(1 for p in people if p.status == models.INTERESTED),
         waiting=sum(1 for p in people if p.status == models.WAITING),
         scheduled=sum(1 for p in people if p.status == models.SCHEDULED),
         best_offer=max(offers) if offers else None,
@@ -156,11 +157,11 @@ def update_inquiry(db: Session, person: models.Inquiry, data: schemas.InquiryUpd
         if value is None and key in _REQUIRED_INQUIRY:
             continue
         setattr(person, key, value)
-    # Dropping the pickup time puts a scheduled person back in the queue; a time on a waiting person schedules them.
+    # Dropping the pickup time puts a scheduled person back in the queue; a time on a waiting or interested person schedules them.
     if "pickup_at" in changes and "status" not in changes:
         if person.pickup_at is None and person.status == models.SCHEDULED:
             person.status = models.WAITING
-        elif person.pickup_at is not None and person.status == models.WAITING:
+        elif person.pickup_at is not None and person.status in (models.WAITING, models.INTERESTED):
             person.status = models.SCHEDULED
     db.commit()
     db.refresh(person)

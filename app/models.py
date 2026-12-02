@@ -18,11 +18,12 @@ ITEM_STATUSES = (ITEM_ACTIVE, ITEM_PENDING, ITEM_SOLD, ITEM_GONE)
 
 # Where one buyer stands for one item.
 WAITING = "waiting"        # asked, nothing decided
+INTERESTED = "interested"  # said they want it; still in line in the order they first asked, nothing agreed yet
 SCHEDULED = "scheduled"    # a pickup time is agreed
 PICKED_UP = "picked_up"    # they have it
 PASSED = "passed"          # you are not going with this person (taken by someone else, declined, gone quiet)
 NO_SHOW = "no_show"        # they did not come
-INQUIRY_STATUSES = (WAITING, SCHEDULED, PICKED_UP, PASSED, NO_SHOW)
+INQUIRY_STATUSES = (WAITING, INTERESTED, SCHEDULED, PICKED_UP, PASSED, NO_SHOW)
 
 
 class User(Base):
