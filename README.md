@@ -37,10 +37,11 @@ Endpoints (all under `/api`, all behind the sign-in gate):
 |---|---|
 | `GET/POST /items`, `PATCH/DELETE /items/{id}` | the things for sale (`status`: active, pending, sold, gone); the list carries each queue's counts and best offer |
 | `GET/POST /items/{id}/inquiries` | the queue for one item, first to ask first (`position`), or add a person |
-| `PATCH/DELETE /inquiries/{id}` | change a person: `status` (waiting, scheduled, picked_up, passed, no_show), `offer`, `note`, `chat_url`, `pickup_at`/`pickup_place`. Giving a pickup time schedules them; clearing it puts them back in line |
+| `PATCH/DELETE /inquiries/{id}` | change a person: `status` (waiting, interested, scheduled, picked_up, passed, no_show), `offer`, `note`, `chat_url`, `pickup_at`/`pickup_place`. Giving a pickup time to someone Waiting or Interested schedules them; clearing it puts them back in line as Waiting |
 | `GET /schedule` | everyone with a pickup time, soonest first |
 | `POST /import` (`?dry_run=true` saves nothing and just reports what it would do) | load items and people (the shape the Marketplace Sync Chrome extension sends). Safe to repeat: an item is matched by title, a person by chat id (`thread_key`) or name + first-message time; a repeat only adds what Facebook knows (replied, offer, link) and never overwrites status, notes, pickup or an offer already on file. It also carries the buyer's Facebook rating (`buyer_rating` out of 5 and `buyer_rating_count`, always both or neither), which each new reading replaces |
 | `GET /me`, `GET /version` | who is signed in; the deployed commit |
+| `GET/POST/DELETE /tutorials/progress` | which tutorials this person has finished, passed on to the dashboard, which keeps them per person (`shared_python.tutorial_progress`); 503 locally unless `DASHBOARD_API_BASE` is set, and the menu then keeps them in the browser |
 
 One-off load from a file (names buyers, so keep it in the ignored `seed/` folder):
 `venv/bin/python -m app.load_json seed/marketplace-2026-11-28.json you@example.com`.

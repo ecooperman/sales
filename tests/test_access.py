@@ -196,3 +196,30 @@ def test_the_stats_are_for_administrators_and_count_without_showing_anything(per
     accounts = {a["email"]: a for a in body.json()["accounts"]}
     assert accounts[FRIEND]["counts"] == {"items": 1, "buyers": 1} and accounts[ALICE]["counts"] == {"items": 0, "buyers": 0}
     assert BOBS_ITEM not in body.text and "Zed" not in body.text
+
+
+def test_finished_tutorials_go_to_the_dashboard_as_sales_and_only_for_someone_let_in(person, monkeypatch):
+    import requests
+
+    sent = []
+
+    class Reply:
+        status_code = 200
+
+        def json(self):
+            return {"done": {"around": "2026-12-01T10:00:00Z"}}
+
+    def request(method, url, **kwargs):
+        sent.append((method, url))
+        return Reply()
+
+    monkeypatch.setattr(settings, "DASHBOARD_API_BASE", "http://127.0.0.1:8090")
+    monkeypatch.setattr(requests, "request", request)
+    stranger = person(STRANGER)
+    assert stranger.get("/api/tutorials/progress").status_code == 403
+    assert stranger.post("/api/tutorials/progress", json={"done": ["around"]}).status_code == 403
+    assert sent == []  # the accounts gate comes first
+    alice = person(ALICE)
+    assert alice.get("/api/tutorials/progress").json() == {"done": {"around": "2026-12-01T10:00:00Z"}}
+    assert alice.post("/api/tutorials/progress", json={"done": ["around"]}).status_code == 200
+    assert sent == [("GET", "http://127.0.0.1:8090/internal/tutorials/sales"), ("POST", "http://127.0.0.1:8090/internal/tutorials/sales")]

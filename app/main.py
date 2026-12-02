@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from shared_python import accounts_gate, feedback_relay, oidc_login, owned, pages
+from shared_python import accounts_gate, feedback_relay, oidc_login, owned, pages, tutorial_progress
 
 from . import access, schemas
 from .config import SHARED_ASSETS_BASE
@@ -82,6 +82,7 @@ app.include_router(extension.router)
 app.include_router(users.router)
 app.include_router(stats.router)
 feedback_relay.install(app, "sales")  # Send feedback in the menu, passed on to the dashboard's inbox (behind the accounts gate)
+tutorial_progress.install(app, "sales")  # finished-tutorial checkmarks, kept per person on the dashboard (behind the accounts gate)
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
 
