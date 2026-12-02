@@ -1,8 +1,9 @@
 // Sales' tutorials, as data for the shared Tutorials wrapper (shared-assets/tutorial.js). A step points at a data-tour attribute (never a
 // styling class), so restyling the page does not break a tutorial; tests/test_tutorials.py checks every target exists in the page.
 //
-// Neither tutorial saves, deletes or sends anything: the wrapper blocks every form submit while one runs, and the steps that sit in front
-// of a saving button are "lookOnly" and say what pressing it would do.
+// No tutorial saves, deletes or sends anything: the wrapper blocks every form submit while one runs, and the steps that sit in front
+// of a saving button are "lookOnly" and say what pressing it would do. Every page of the app loads this file, so a tutorial can cross
+// pages: each script says the page it starts on (`page: "/"`), and a step with `page:` (written before its `target`) moves it there.
 
 const tourOpenAddForm = () => {
   const form = document.getElementById("new-item-form");
@@ -68,6 +69,7 @@ const tourHasAnItem = () => Boolean(document.querySelector('[data-tour="item-hea
 Tutorials.register([
   {
     id: "around",
+    page: "/",
     title: "Find your way around",
     summary: "A two-minute look at the page. Points at things only; changes nothing.",
     after: () => tourRestoreHowCard(),
@@ -119,6 +121,7 @@ Tutorials.register([
   },
   {
     id: "add-item",
+    page: "/",
     title: "Add an item and see who asked",
     summary: "Fill in the Add item form (without saving), then open an item to see the people who asked.",
     after: () => tourCloseAddForm(),
@@ -178,6 +181,7 @@ Tutorials.register([
   },
   {
     id: "work-a-person",
+    page: "/",
     title: "Keep track of someone who asked",
     summary: "Open an item and go through what you can record about a person: status, offer, pickup, note. Nothing is saved.",
     needs: { label: "at least one item", check: tourHasAnItem },
@@ -257,10 +261,61 @@ Tutorials.register([
       },
     ],
   },
+  {
+    id: "pickups",
+    page: "/",
+    title: "From a pickup time to the Pickups page",
+    summary: "Where a pickup time goes once it is saved: the Pickups page, by day. Starts on Items and moves to Pickups. Nothing is saved.",
+    needs: { label: "at least one item", check: tourHasAnItem },
+    after: () => tourCloseEditors(),
+    steps: [
+      {
+        target: '[data-tour="item-header"]',
+        text: "Pickups start with a person on an item. Press an item's card to open it.",
+        advanceOn: "click",
+        before: tourCloseFirstItem,
+      },
+      {
+        target: '[data-tour="buyer-pickup"]',
+        text: "A person's Edit form has a pickup time. Saving one makes them Scheduled and puts them on the Pickups page. We do not save here.",
+        before: tourOpenFirstEditor,
+        stopIfMissing: true,
+        missing: "Tutorial stopped: nobody has asked about this item yet. Open an item that has people under it, or add one with Add person, then try this tutorial again.",
+      },
+      {
+        target: '[data-tour="nav-pickups"]',
+        text: "Now press Pickups in the menu. The tutorial carries on there.",
+        advanceOn: "click",
+        before: tourCloseEditors,
+      },
+      {
+        page: "/pickups.html",
+        target: '[data-tour="pickups-header"]',
+        text: "This is Pickups: everyone with a pickup time, soonest first.",
+        lookOnly: true,
+      },
+      {
+        target: '[data-tour="pickups-list"]',
+        text: "Pickups are grouped by day under a heading (Today, Tomorrow, then the date). When nobody has a time yet, it says so here.",
+        lookOnly: true,
+      },
+      {
+        target: '[data-tour="pickup"]',
+        text: "Each row is one pickup: the time, who is coming, which item, the price or what they offered, and where you are meeting.",
+        lookOnly: true,
+        missing: "Skipped the pickup rows: nobody has a pickup time yet. Once you save one on the Items page, it shows here.",
+      },
+      {
+        target: '[data-tour="pickup-actions"]',
+        text: "Afterwards, press Picked up, No-show, or Back in line (which returns them to the queue on the item). These save straight away, so we only point.",
+        lookOnly: true,
+        missing: "Skipped the Picked up buttons: there are no pickups to show them on.",
+      },
+      {
+        target: '[data-tour="nav-items"]',
+        text: "Items takes you back to everything you are selling.",
+        lookOnly: true,
+      },
+    ],
+  },
 ]);
-
-// Reached from another page's Tutorials entry (nav.js sends it here with ?tutorials=1).
-if (new URLSearchParams(location.search).get("tutorials")) {
-  history.replaceState(null, "", location.pathname + location.hash); // so a reload does not open it again
-  Tutorials.openMenu();
-}

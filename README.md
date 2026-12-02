@@ -99,12 +99,15 @@ the new database - no application code depends on SQLite specifics.
 
 ## Tutorials
 
-The Items page has a **Tutorials** entry in the menu (from another page it goes to `/?tutorials=1`, which opens the menu). It is the first use of the shared tutorial layer
-(`tutorial.js` in shared-assets, see its README). `static/tutorials.js` holds the three tutorials as plain data: "Find your way around" (points only, including the How this app works card),
-"Add an item and see who asked" (fills the Add item form but stops before saving, and says what the button would do) and "Keep track of someone who asked" (opens an item, then
-the first person's Edit form field by field: offer, replied, pickup time and place, note; it needs an item to exist, and stops before Save). None creates, changes or sends anything: the shared runner stops form
-submits and clicks outside the highlighted thing while a tutorial runs. Steps point at `data-tour="..."` attributes in `templates/index.html`, `static/app.js` and `static/nav.js`,
-and `tests/test_tutorials.py` fails if a step's target is not in the page - keep the attributes when restyling.
+Every page has a **Tutorials** entry in the menu and loads the shared tutorial layer (`tutorial.js` in shared-assets, see its README); this app is its first use.
+`static/tutorials.js` holds the four tutorials as plain data: "Find your way around" (points only, including the How this app works card), "Add an item and see who
+asked" (fills the Add item form but stops before saving, and says what the button would do), "Keep track of someone who asked" (opens an item, then the first person's
+Edit form field by field: offer, replied, pickup time and place, note; stops before Save) and "From a pickup time to the Pickups page" (the first to cross pages: starts on
+Items at a person's pickup time, has you press Pickups in the menu, and carries on there with the day groups, a pickup row and its Picked up / No-show / Back in line
+buttons, which it only points at). The two that need people under an item stop with one clear reason when the item has none. None creates, changes or sends anything:
+the shared runner stops form submits and clicks outside the highlighted thing while a tutorial runs. Each script says the page it starts on (`page: "/"`), and a step with
+`page:` moves it (written before its `target`). Steps point at `data-tour="..."` attributes; `tests/test_tutorials.py` fails if a step's target is not on the page that step
+is on (Items: `templates/index.html`, `static/app.js`, `static/nav.js`; Pickups: `templates/pickups.html`, `static/pickups.js`, `static/nav.js`), so keep the attributes when restyling.
 
 ## Deploying
 

@@ -26,7 +26,7 @@ async function setStatus(person, status) {
 function pickupRow(p) {
   const time = new Date(p.pickup_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const price = p.offer != null ? `offered ${money(p.offer)} (asking ${money(p.item_price)})` : money(p.item_price);
-  const row = Global.el("li", { class: `buyer buyer-${p.status}` }, [
+  const row = Global.el("li", { class: `buyer buyer-${p.status}`, "data-tour": "pickup" }, [
     Global.el("div", { class: "buyer-top" }, [
       Global.el("span", { class: "buyer-pos" }, [time]),
       Global.el("strong", { class: "buyer-name" }, [p.buyer_name]),
@@ -38,7 +38,7 @@ function pickupRow(p) {
       ...(p.status === "no_show" ? [Global.el("span", { class: "badge badge-warn" }, ["no-show"])] : []),
     ]),
   ]);
-  const actions = Global.el("div", { class: "buyer-actions" }, [
+  const actions = Global.el("div", { class: "buyer-actions", "data-tour": "pickup-actions" }, [
     Global.el("button", { type: "button", class: "save-btn", onclick: () => setStatus(p, "picked_up") }, ["Picked up"]),
     Global.el("button", { type: "button", class: "secondary-btn", onclick: () => setStatus(p, "no_show") }, ["No-show"]),
     Global.el("button", { type: "button", class: "secondary-btn", onclick: () => setStatus(p, "waiting") }, ["Back in line"]),

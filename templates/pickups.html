@@ -3,10 +3,11 @@
 <head>
   {% include "shared_head.html" %}
   <title>Sales - Pickups</title>
+  <link rel="stylesheet" href="{{ shared_asset('tutorial.css') }}" />
   <link rel="stylesheet" href="{{ asset('style.css') }}" />
 </head>
 <body>
-  <header class="app-header">
+  <header class="app-header" data-tour="pickups-header">
     <h1>Pickups</h1>
     <p class="subtitle">Who is picking up what, and when.</p>
   </header>
@@ -21,7 +22,7 @@
         <h2>Scheduled pickups</h2>
         <span id="pickup-count" class="list-count"></span>
       </div>
-      <div id="pickups-list" class="item-list"></div>
+      <div id="pickups-list" class="item-list" data-tour="pickups-list"></div>
     </section>
 
     <div id="app-version"></div>
@@ -29,9 +30,11 @@
 
   <script src="{{ shared_asset('theme.js') }}"></script>
   <script src="{{ shared_asset('icons.js') }}"></script>
+  <script src="{{ shared_asset('tutorial.js') }}"></script>
   <script src="{{ asset('version.js') }}"></script>
   <script src="{{ asset('nav.js') }}"></script>
   <script src="{{ asset('common.js') }}"></script>
   <script src="{{ asset('pickups.js') }}"></script>
+  <script src="{{ asset('tutorials.js') }}"></script>
 </body>
 </html>
