@@ -71,11 +71,13 @@ function buildItemCard(item, startOpen) {
 }
 
 function buildBody(item, state) {
+  const itemStatus = statusSelect(ITEM_STATUS_LABELS, item.status, async (value) => {
+    await api(`${API}/items/${item.id}`, "PATCH", { status: value });
+    loadItems();
+  }, "Item status");
+  itemStatus.setAttribute("data-tour", "item-status");
   const toolbar = Global.el("div", { class: "item-toolbar" }, [
-    statusSelect(ITEM_STATUS_LABELS, item.status, async (value) => {
-      await api(`${API}/items/${item.id}`, "PATCH", { status: value });
-      loadItems();
-    }, "Item status"),
+    itemStatus,
     Global.el("button", { type: "button", class: "secondary-btn", onclick: () => editItem(item, state) }, ["Edit"]),
   ]);
   if (item.listing_url) {
@@ -186,15 +188,17 @@ function buildBuyer(p, item) {
   const name = Global.el("strong", { class: "buyer-name" }, [p.buyer_name]);
   const top = Global.el("div", { class: "buyer-top" }, [Global.el("span", { class: "buyer-pos" }, [`#${p.position}`]), name, when]);
 
-  const actions = Global.el("div", { class: "buyer-actions" }, [
-    statusSelect(STATUS_LABELS, p.status, (value) => changeBuyer(p, item.id, { status: value }), `Status of ${p.buyer_name}`),
-  ]);
+  const statusBox = statusSelect(STATUS_LABELS, p.status, (value) => changeBuyer(p, item.id, { status: value }), `Status of ${p.buyer_name}`);
+  statusBox.setAttribute("data-tour", "buyer-status");
+  const actions = Global.el("div", { class: "buyer-actions" }, [statusBox]);
   if (p.chat_url) {
-    actions.append(chatLink(p.chat_url));
+    const link = chatLink(p.chat_url);
+    link.setAttribute("data-tour", "buyer-chat");
+    actions.append(link);
   }
   const li = Global.el("li", { class: `buyer buyer-${p.status}`, "data-tour": "buyer" }, [top, badges, actions]);
   if (p.note) li.append(Global.el("p", { class: "buyer-note" }, [p.note]));
-  const edit = Global.el("button", { type: "button", class: "secondary-btn", onclick: () => openBuyerEditor(li, p, item) }, ["Edit"]);
+  const edit = Global.el("button", { type: "button", class: "secondary-btn", "data-tour": "buyer-edit", onclick: () => openBuyerEditor(li, p, item) }, ["Edit"]);
   actions.append(edit);
   return li;
 }
@@ -203,12 +207,12 @@ function openBuyerEditor(li, p, item) {
   if (li.querySelector("form")) return;
   const name = Global.el("input", { type: "text", value: p.buyer_name, required: "required" });
   const asked = Global.el("input", { type: "datetime-local", value: toInputValue(p.first_asked_at), required: "required" });
-  const offer = Global.el("input", { type: "number", min: "0", step: "1", value: p.offer == null ? "" : p.offer });
-  const replied = Global.el("input", { type: "checkbox", ...(p.replied ? { checked: "checked" } : {}) });
-  const pickup = Global.el("input", { type: "datetime-local", value: toInputValue(p.pickup_at) });
-  const place = Global.el("input", { type: "text", value: p.pickup_place || "", placeholder: "e.g. Center on Halsted" });
+  const offer = Global.el("input", { type: "number", min: "0", step: "1", value: p.offer == null ? "" : p.offer, "data-tour": "buyer-offer" });
+  const replied = Global.el("input", { type: "checkbox", "data-tour": "buyer-replied", ...(p.replied ? { checked: "checked" } : {}) });
+  const pickup = Global.el("input", { type: "datetime-local", value: toInputValue(p.pickup_at), "data-tour": "buyer-pickup" });
+  const place = Global.el("input", { type: "text", value: p.pickup_place || "", placeholder: "e.g. Center on Halsted", "data-tour": "buyer-place" });
   const chat = Global.el("input", { type: "url", value: p.chat_url || "", placeholder: "link that opens the chat" });
-  const note = Global.el("textarea", { rows: "2" }, [p.note || ""]);
+  const note = Global.el("textarea", { rows: "2", "data-tour": "buyer-note" }, [p.note || ""]);
   const form = Global.el("form", { class: "add-card buyer-edit" }, [
     field("Name", name),
     field("First asked", asked),
@@ -219,8 +223,8 @@ function openBuyerEditor(li, p, item) {
     field("Chat link", chat),
     field("Note", note),
     Global.el("div", { class: "item-actions" }, [
-      Global.el("button", { type: "submit", class: "save-btn" }, ["Save"]),
-      Global.el("button", { type: "button", class: "cancel-btn", onclick: () => form.remove() }, ["Cancel"]),
+      Global.el("button", { type: "submit", class: "save-btn", "data-tour": "buyer-save" }, ["Save"]),
+      Global.el("button", { type: "button", class: "cancel-btn", "data-tour": "buyer-cancel", onclick: () => form.remove() }, ["Cancel"]),
       Global.el("button", { type: "button", class: "danger-btn", onclick: async () => {
         if (!confirm(`Remove ${p.buyer_name} from the list?`)) return;
         await api(`${API}/inquiries/${p.id}`, "DELETE");

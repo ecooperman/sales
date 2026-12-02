@@ -36,7 +36,7 @@ def targets():
 
 
 def test_scripts_have_steps():
-    assert len(targets()) >= 10, "the two tutorials should have their steps"
+    assert len(targets()) >= 10, "the tutorials should have their steps"
 
 
 def test_every_target_is_a_data_tour_selector():
@@ -53,7 +53,7 @@ def test_every_target_exists_in_the_page():
 
 def test_tutorial_ids_are_unique():
     ids = re.findall(r'^    id:\s*"([\w-]+)"', tutorials_source(), flags=re.M)
-    assert len(ids) == 2
+    assert len(ids) == 3
     assert len(set(ids)) == len(ids)
 
 

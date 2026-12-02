@@ -38,16 +38,51 @@ const tourWhenBuyersLoaded = async () => {
   }
 };
 
+// The "How this app works" card remembers when you close it; a tutorial that has to show it open puts it back the way it found it.
+let tourHowCardWasOpen = null;
+const tourOpenHowCard = () => {
+  const card = document.querySelector('[data-tour="how-it-works"]');
+  if (!card) return;
+  if (tourHowCardWasOpen === null) tourHowCardWasOpen = card.open;
+  card.open = true;
+};
+const tourRestoreHowCard = () => {
+  const card = document.querySelector('[data-tour="how-it-works"]');
+  if (card && tourHowCardWasOpen !== null) card.open = tourHowCardWasOpen;
+  tourHowCardWasOpen = null;
+};
+
+// The first person's "Edit" form: opened the way a person opens it, and closed (nothing saved) when the tutorial ends or goes back.
+const tourOpenFirstEditor = async () => {
+  tourOpenFirstItem();
+  await tourWhenBuyersLoaded();
+  if (document.querySelector('[data-tour="buyer-save"]')) return;
+  const edit = document.querySelector('[data-tour="buyer-edit"]');
+  if (edit) edit.click(); // only shows the form
+};
+const tourCloseEditors = () => {
+  document.querySelectorAll('[data-tour="buyer-cancel"]').forEach((button) => button.click()); // Cancel only removes the form
+};
+const tourHasAnItem = () => Boolean(document.querySelector('[data-tour="item-header"]'));
+
 Tutorials.register([
   {
     id: "around",
     title: "Find your way around",
     summary: "A two-minute look at the page. Points at things only; changes nothing.",
+    after: () => tourRestoreHowCard(),
     steps: [
       {
         target: '[data-tour="page-header"]',
         text: "This is Sales. It keeps what you are selling, who asked about each thing first, and any offers.",
         lookOnly: true,
+      },
+      {
+        target: '[data-tour="how-it-works"]',
+        text: "This card is the short version of how the app works, with the link to set up the Chrome extension and to send feedback. Close it by pressing its heading once you know it: it stays closed on this device.",
+        before: tourOpenHowCard,
+        lookOnly: true,
+        missing: "The \"How this app works\" card is not on the page.",
       },
       {
         target: '[data-tour="add-item"]',
@@ -138,6 +173,86 @@ Tutorials.register([
         text: "Add person is for someone who asked outside Marketplace. It opens a form, and saving it would add them to this item's line, so we stop here.",
         lookOnly: true,
         missing: "Skipped Add person: no item is open.",
+      },
+    ],
+  },
+  {
+    id: "work-a-person",
+    title: "Keep track of someone who asked",
+    summary: "Open an item and go through what you can record about a person: status, offer, pickup, note. Nothing is saved.",
+    needs: { label: "at least one item", check: tourHasAnItem },
+    after: () => tourCloseEditors(),
+    steps: [
+      {
+        target: '[data-tour="item-header"]',
+        text: "Press an item's card to open it.",
+        advanceOn: "click",
+        before: tourCloseFirstItem,
+      },
+      {
+        target: '[data-tour="buyer-status"]',
+        text: "Status is where you record what is happening with this person: Waiting, Scheduled, Picked up, Passed or No-show. Changing it saves straight away and updates the counts on the card, so we only point at it here.",
+        before: async () => {
+          tourOpenFirstItem();
+          await tourWhenBuyersLoaded();
+        },
+        lookOnly: true,
+        missing: "Skipped the rest: nobody has asked about this item yet. Open an item that has people under it, or add one with Add person, then try this tutorial again.",
+      },
+      {
+        target: '[data-tour="buyer-chat"]',
+        text: "Open chat jumps to their conversation, when the app knows its link (people loaded by the extension have one).",
+        lookOnly: true,
+        missing: "Skipped Open chat: this person has no chat link saved.",
+      },
+      {
+        target: '[data-tour="buyer-edit"]',
+        text: "Edit opens everything else about the person. Press it.",
+        advanceOn: "click",
+        before: tourCloseEditors,
+      },
+      {
+        target: '[data-tour="buyer-offer"]',
+        text: "If they named a price, put it here. It shows on their row, and the best offer shows on the item's card.",
+        before: tourOpenFirstEditor,
+      },
+      {
+        target: '[data-tour="buyer-replied"]',
+        text: "Tick this once you have answered them, so you can tell who is still waiting to hear back.",
+        before: tourOpenFirstEditor,
+      },
+      {
+        target: '[data-tour="buyer-pickup"]',
+        text: "When they are coming. Saving a time for someone who is Waiting makes them Scheduled, and they show on the Pickups page under that day.",
+        before: tourOpenFirstEditor,
+      },
+      {
+        target: '[data-tour="buyer-place"]',
+        text: "Where you are meeting. It is shown next to the time on their row and on the Pickups page.",
+        before: tourOpenFirstEditor,
+      },
+      {
+        target: '[data-tour="buyer-note"]',
+        text: "Anything you want to remember, such as \"wants it before Friday\". Syncing from Facebook never overwrites what you write here.",
+        before: tourOpenFirstEditor,
+      },
+      {
+        target: '[data-tour="buyer-save"]',
+        text: "Save would keep whatever you entered. We stop here so nothing changes.",
+        before: tourOpenFirstEditor,
+        lookOnly: true,
+      },
+      {
+        target: '[data-tour="buyer-cancel"]',
+        text: "Cancel closes the form without saving. Press it to put the person back as they were.",
+        advanceOn: "click",
+        before: tourOpenFirstEditor,
+      },
+      {
+        target: '[data-tour="item-status"]',
+        text: "Last: the whole item has a status too, Active, Pending, Sold or Gone. Set it when you have agreed a sale or taken the listing down. Changing it saves straight away, so again we only point.",
+        lookOnly: true,
+        missing: "Skipped the item's status: no item is open.",
       },
     ],
   },
