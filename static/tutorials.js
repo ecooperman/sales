@@ -197,7 +197,8 @@ Tutorials.register([
           await tourWhenBuyersLoaded();
         },
         lookOnly: true,
-        missing: "Skipped the rest: nobody has asked about this item yet. Open an item that has people under it, or add one with Add person, then try this tutorial again.",
+        missing: "Tutorial stopped: nobody has asked about this item yet. Open an item that has people under it, or add one with Add person, then try this tutorial again.",
+        stopIfMissing: true, // every later step is about this person
       },
       {
         target: '[data-tour="buyer-chat"]',
